@@ -1,0 +1,33 @@
+"$schema" = "node_modules/wrangler/config-schema.json"
+name = "cf-ai-studynet"
+main = "src/index.ts"
+compatibility_date = "2026-04-26"
+
+[observability]
+enabled = true
+
+[vars]
+AI_MODEL_NAME = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+[ai]
+binding = "AI"
+remote = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "cf-ai-studynet-db"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+[[durable_objects.bindings]]
+name = "STUDY_ROOMS"
+class_name = "StudyRoomObject"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["StudyRoomObject"]

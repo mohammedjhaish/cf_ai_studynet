@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>StudyNet</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  </head>
+  <body>
+    <main class="shell">
+      <section id="hero" class="hero">
+        <div class="brand-mark">SN</div>
+        <p class="eyebrow">cf_ai_studynet · production submission</p>
+        <h1>StudyNet</h1>
+        <p class="lede">Create or join a 2–6 person study room with live chat, AI tutoring, shared tasks, a synced timer, voice input, and a Cloudflare networking dashboard.</p>
+      </section>
+
+      <section id="entryPanel" class="panel" aria-labelledby="entryTitle">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Rooms</p>
+            <h2 id="entryTitle">Create or Join</h2>
+          </div>
+          <span id="apiBadge" class="badge">checking</span>
+        </div>
+
+        <div class="segmented" role="tablist" aria-label="Room action">
+          <button id="createTab" class="segmented-button active" type="button">Create</button>
+          <button id="joinTab" class="segmented-button" type="button">Join</button>
+        </div>
+
+        <form id="createForm" class="form-grid">
+          <label>
+            Your name
+            <input id="createName" maxlength="60" autocomplete="name" required />
+          </label>
+          <label>
+            Room name
+            <input id="roomName" maxlength="80" value="Study sprint" required />
+          </label>
+          <label>
+            Topic
+            <input id="roomTopic" maxlength="160" value="Exam review" />
+          </label>
+          <button class="primary-button" type="submit">Create room</button>
+        </form>
+
+        <form id="joinForm" class="form-grid hidden">
+          <label>
+            Your name
+            <input id="joinName" maxlength="60" autocomplete="name" required />
+          </label>
+          <label>
+            Room code
+            <input id="joinCode" maxlength="12" placeholder="ABC123" required />
+          </label>
+          <button class="primary-button" type="submit">Join room</button>
+        </form>
+
+        <p id="formMessage" class="form-message" role="status"></p>
+      </section>
+
+      <section id="roomPanel" class="room-panel hidden" aria-labelledby="roomTitle">
+        <div class="room-topbar">
+          <div>
+            <p class="eyebrow">Current Room</p>
+            <h2 id="roomTitle">Room</h2>
+          </div>
+          <div class="room-actions">
+            <span id="socketBadge" class="badge">offline</span>
+            <button id="settingsButton" class="secondary-button" type="button">Settings</button>
+            <button id="leaveButton" class="secondary-button" type="button">Leave</button>
+          </div>
+        </div>
+        <p id="roomNotice" class="room-notice" role="status"></p>
+
+        <div class="workspace-grid">
+          <aside class="workspace-column">
+            <section class="workspace-section">
+              <div class="room-code-card">
+                <span>Invite code</span>
+                <strong id="roomCode">------</strong>
+                <button id="copyCodeButton" class="secondary-button" type="button">Copy</button>
+              </div>
+              <dl class="room-facts">
+                <div>
+                  <dt>Topic</dt>
+                  <dd id="roomTopicValue">None yet</dd>
+                </div>
+                <div>
+                  <dt>Owner</dt>
+                  <dd id="roomOwnerValue">Unknown</dd>
+                </div>
+                <div>
+                  <dt>Members</dt>
+                  <dd id="roomMemberCount">0</dd>
+                </div>
+              </dl>
+            </section>
+
+            <section class="workspace-section timer-card">
+              <div class="chat-heading">
+                <h3>Study Timer</h3>
+                <span id="timerStatus" class="badge">ready</span>
+              </div>
+              <div id="timerTime" class="timer-time">25:00</div>
+              <div class="timer-controls">
+                <label>
+                  Minutes
+                  <input id="timerMinutes" type="number" min="5" max="90" value="25" />
+                </label>
+                <button id="timerStart" class="secondary-button" type="button">Start</button>
+                <button id="timerPause" class="secondary-button" type="button">Pause</button>
+                <button id="timerReset" class="secondary-button" type="button">Reset</button>
+              </div>
+            </section>
+
+            <section class="workspace-section">
+              <h3>Tasks</h3>
+              <form id="taskForm" class="mini-form">
+                <input id="taskInput" maxlength="220" placeholder="Add a study task" required />
+                <button class="secondary-button" type="submit">Add</button>
+              </form>
+              <div id="tasksList" class="item-list"></div>
+            </section>
+          </aside>
+
+          <section class="chat-card">
+            <div class="chat-heading">
+              <h3>Live Chat</h3>
+              <div class="chat-badges">
+                <span id="participantCount" class="badge">0 online</span>
+                <span id="aiStatus" class="badge">AI ready</span>
+              </div>
+            </div>
+            <div id="messagesList" class="messages-list" aria-live="polite"></div>
+            <form id="chatForm" class="chat-form">
+              <input id="chatInput" maxlength="1200" autocomplete="off" placeholder="Message the room or ask AI" />
+              <button id="voiceButton" class="secondary-button" type="button">Voice</button>
+              <button id="askAiButton" class="secondary-button" type="submit">Ask AI</button>
+              <button class="primary-button" type="submit">Send</button>
+            </form>
+            <div id="attachmentChip" class="attachment-chip hidden"></div>
+            <p id="chatStatus" class="chat-status" role="status"></p>
+          </section>
+
+          <aside class="workspace-column">
+            <section class="workspace-section">
+              <h3>Members</h3>
+              <div id="membersList" class="members-list"></div>
+            </section>
+
+            <section class="workspace-section">
+              <h3>AI Tools</h3>
+              <div class="quick-actions">
+                <button class="mini-button" type="button" data-ai-prompt="Summarize the room">Summarize</button>
+                <button class="mini-button" type="button" data-ai-prompt="Make a study plan from our tasks">Plan</button>
+                <button class="mini-button" type="button" data-ai-prompt="Create tasks: review notes; quiz each other; list weak spots">Tasks</button>
+                <button class="mini-button" type="button" data-ai-prompt="Quiz us on the current topic">Quiz</button>
+              </div>
+              <label class="file-picker">
+                Study file for AI
+                <input id="studyFileInput" type="file" accept=".pdf,.txt,.md,text/plain,application/pdf" />
+              </label>
+              <div class="file-actions">
+                <span id="fileStatus" class="file-status">No study source selected.</span>
+                <button id="clearFileButton" class="mini-button" type="button">Clear</button>
+              </div>
+            </section>
+
+          </aside>
+        </div>
+      </section>
+
+      <section id="settingsPanel" class="settings-panel hidden" aria-labelledby="settingsTitle" aria-modal="true" role="dialog">
+        <div class="settings-dialog">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Room Settings</p>
+              <h2 id="settingsTitle">Memory & Network</h2>
+            </div>
+            <button id="settingsCloseButton" class="secondary-button" type="button">Close</button>
+          </div>
+          <section class="settings-section">
+            <h3>Shared Memory</h3>
+            <form id="memoryForm" class="mini-form">
+              <input id="memoryInput" maxlength="1000" placeholder="Save a goal, topic, or note" required />
+              <button class="secondary-button" type="submit">Save</button>
+            </form>
+            <div id="memoryList" class="item-list settings-list"></div>
+          </section>
+          <section class="settings-section network-card">
+            <div class="chat-heading">
+              <h3>Network</h3>
+              <span id="networkStatus" class="badge">offline</span>
+            </div>
+            <dl class="network-metrics">
+              <div>
+                <dt>Room server</dt>
+                <dd id="serverIdValue">pending</dd>
+              </div>
+              <div>
+                <dt>Edge</dt>
+                <dd id="edgeColoValue">local</dd>
+              </div>
+              <div>
+                <dt>Reconnect</dt>
+                <dd id="reconnectValue">standing by</dd>
+              </div>
+            </dl>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>
