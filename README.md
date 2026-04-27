@@ -1,15 +1,6 @@
 # cf_ai_studynet
 
-StudyNet is a Cloudflare-native collaborative study room for small friend groups of 2-6 students. Students create or join an invite-code room, chat in real time, ask an AI tutor for help, save shared study memory, manage tasks, run a synced study timer, and inspect the Cloudflare networking path behind the room.
-
-## Why This Fits The Assignment
-
-- **Repository name:** `cf_ai_studynet` starts with `cf_ai_`.
-- **LLM layer:** Workers AI powers the in-room tutor.
-- **Coordination/state:** Durable Objects coordinate each live room, WebSocket fanout, participants, timer state, and reconnect flow.
-- **Persistent memory/state:** D1 stores users, rooms, memberships, chat messages, shared memory, and tasks.
-- **Frontend user input:** the Pages-style frontend provides chat, voice input when supported by the browser, task forms, memory forms, and timer controls.
-- **Cloudflare readiness:** `wrangler.toml` includes Workers AI, Durable Object, D1, and static asset bindings.
+StudyNet is a Cloudflare-native collaborative study room for small friend groups of 2-6 students. Students create or join an invite-code room, chat in real time, ask an AI tutor for help, save shared study memory, manage tasks, and run a synced study timer.
 
 ## Features
 
@@ -23,7 +14,6 @@ StudyNet is a Cloudflare-native collaborative study room for small friend groups
 - Synced study timer coordinated by the Durable Object.
 - Browser voice input using the Web Speech API, with a graceful fallback when unsupported.
 - Participant list with online/away status.
-- Networking dashboard showing WebSocket status, room server ID, edge colo, reconnect state, and architecture path.
 - Safe text rendering with `textContent`; user content is not injected as HTML.
 - Lightweight WebSocket chat rate limiting.
 
